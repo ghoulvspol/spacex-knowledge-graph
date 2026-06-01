@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>垂直整合 - SpaceX 知识图谱</title><link rel="icon" type="image/svg+xml" href="/spacex-knowledge-graph/assets/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F5F0;--bg2:#EDE8E0;--text:#2C2520;--text2:#8B7E74;
+  --gold:#D4A843;--gold-light:#E8C060;--gold-glow:rgba(212,168,67,.10);
+  --navy:#1A2332;--navy-light:#2A3A52;--cream:#FDF8F0;
+  --border:#D8D0C4;--card:#FFFFFF;--link:#B8860B;
+  --serif:'Noto Serif SC','Crimson Pro',Georgia,serif;
+  --sans:'DM Sans',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  --sidebar-w:260px;
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--text);background:var(--bg);display:flex;min-height:100vh;line-height:1.8;-webkit-font-smoothing:antialiased}
+
+.sidebar{width:var(--sidebar-w);background:var(--navy);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.sidebar-header{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{color:#fff;font-size:17px;font-weight:700;text-decoration:none;letter-spacing:.5px;font-family:var(--serif);display:block}
+.logo:hover{color:var(--gold-light)}
+.sidebar-nav{flex:1;padding:8px 0;overflow-y:auto;display:flex;flex-direction:column;height:100%}
+.sidebar-nav::-webkit-scrollbar{width:4px}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+.nav-link{display:block;padding:6px 16px;color:#cbd5e1;text-decoration:none;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid transparent;transition:all .15s}
+.nav-link:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-link.active{color:#fff;background:rgba(212,168,67,.2);border-left-color:var(--gold-light);font-weight:600}
+.nav-home{font-size:14px;padding:10px 16px;font-weight:500;margin-bottom:4px}
+.nav-group{margin-bottom:2px}
+.nav-group-title{padding:8px 16px;color:#cbd5e1;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none;transition:color .15s}
+.nav-group-title:hover{color:#fff}
+.caret{display:inline-block;width:0;height:0;border-left:5px solid #cbd5e1;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .2s}
+.nav-group.open .nav-group-title .caret{transform:rotate(90deg);border-left-color:#fff}
+.nav-group-title .badge{margin-left:auto;background:rgba(255,255,255,.1);color:#cbd5e1;font-size:11px;padding:1px 6px;border-radius:8px;font-weight:400}
+.nav-group-items{display:none;padding-left:8px}
+.nav-group.open .nav-group-items{display:block}
+.hamburger{display:none;position:fixed;top:12px;left:12px;z-index:200;background:var(--navy);color:#fff;border:none;font-size:20px;padding:6px 10px;border-radius:6px;cursor:pointer}
+
+.main{margin-left:max(var(--sidebar-w),calc((100vw - 1160px)/2));flex:1;position:relative;max-width:1160px;padding:0}
+.article{max-width:820px;padding:48px 48px 80px}
+.meta{font-size:13px;color:var(--text2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.type-badge{font-size:11px;padding:2px 8px;border-radius:4px;color:#fff;font-weight:600}
+.type-核心技术{background:#1A6B7C}.type-任务档案{background:#C41E3A}.type-核心理念{background:#8B2F5E}
+.type-工程方法{background:#B85C1E}.type-关键人物{background:#5E4A8B}.type-合作伙伴{background:#4A6B2E}
+.type-索引{background:#6B6560}
+
+.article h1{font-family:var(--serif);font-size:28px;line-height:1.3;margin-bottom:24px;font-weight:900;color:var(--navy);letter-spacing:-.5px}
+.article h2{font-family:var(--serif);font-size:21px;margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--border);font-weight:700;color:var(--navy)}
+.article h3{font-family:var(--serif);font-size:17px;margin:24px 0 10px;font-weight:600;color:var(--navy-light)}
+.article p{margin:10px 0}.article ul,.article ol{padding-left:24px;margin:10px 0}.article li{margin:4px 0}
+.article a{color:var(--link);text-decoration:none;background:linear-gradient(to bottom,transparent 60%,var(--gold-glow) 60%);transition:background .2s}
+.article a:hover{background:linear-gradient(to bottom,transparent 40%,rgba(212,168,67,.2) 40%)}
+.article blockquote{background:var(--cream);border-left:4px solid var(--gold);padding:14px 20px;margin:16px 0;border-radius:0 8px 8px 0;font-style:italic;color:#5C4A2A;font-family:var(--serif)}
+.article blockquote p{margin:0}.article blockquote a{background:none;color:var(--gold)}
+.article table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+.article th,.article td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+.article th{background:var(--bg2);font-weight:600;color:var(--navy)}
+.article strong{font-weight:700}.article hr{border:none;border-top:1px solid var(--border);margin:32px 0}
+.article code{background:var(--bg2);padding:2px 6px;border-radius:3px;font-size:13px;font-family:'SF Mono',Menlo,Consolas,monospace;color:#5C4A2A}
+
+.main.has-backlinks{display:grid;grid-template-columns:minmax(0,820px) 280px;gap:0 24px;max-width:1160px}
+.main-content{min-width:0}
+.backlinks-panel{grid-column:2;grid-row:1/-1;position:sticky;top:24px;max-height:calc(100vh - 48px);overflow-y:auto;padding:24px 0 24px 20px;border-left:1px solid var(--border);font-size:13px;align-self:start}
+.backlinks-panel::-webkit-scrollbar{width:3px}.backlinks-panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.bl-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bl-panel-title{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px}
+.bl-count{font-size:11px;background:var(--bg2);padding:1px 7px;border-radius:10px;color:var(--text2);font-weight:600}
+.bl-panel-actions{display:flex;gap:4px}
+.bl-action{background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:all .15s}
+.bl-action:hover{border-color:var(--gold);color:var(--gold)}
+.bl-group{margin-bottom:4px}
+.bl-group-header{display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;padding:5px 0;width:100%;text-align:left;font-size:13px;font-family:var(--sans)}
+.bl-group-header:hover{background:rgba(0,0,0,.02);border-radius:4px}
+.bl-caret{display:inline-block;width:0;height:0;border:4px solid transparent;border-left:5px solid var(--text2);transition:transform .15s;flex-shrink:0}
+.bl-group.open .bl-caret{transform:rotate(90deg)}
+.bl-source-name{color:var(--navy);font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-mention-cat{font-size:10px;color:var(--text2);background:var(--bg2);padding:0 5px;border-radius:8px;flex-shrink:0;margin-left:4px}
+.bl-snippets{display:none;padding:4px 0 4px 14px}
+.bl-group.open .bl-snippets{display:block}
+.bl-snippet{padding:6px 0;border-bottom:1px solid var(--border);line-height:1.6;color:var(--text2);font-size:12px}
+.bl-snippet:last-child{border-bottom:none}
+.bl-go-link{display:inline-block;font-size:11px;color:var(--link);text-decoration:none;padding:4px 0 2px;font-weight:600;transition:color .15s}
+.bl-go-link:hover{color:var(--gold);text-decoration:underline}
+
+.hero-section{position:relative;padding:72px 48px 56px;max-width:900px;margin:0 auto}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;opacity:0;animation:fadeUp .6s ease forwards}
+.hero-eyebrow::before{content:'';width:24px;height:1px;background:var(--gold)}
+.hero-title{font-family:var(--serif);font-size:clamp(32px,5vw,48px);font-weight:900;line-height:1.25;letter-spacing:-1px;color:var(--navy);margin-bottom:6px;opacity:0;animation:fadeUp .6s ease .1s forwards}
+.hero-title .gold{color:var(--gold)}
+.hero-sub{font-size:17px;color:var(--text2);line-height:1.8;margin-top:16px;max-width:640px;font-family:var(--serif);font-weight:400;opacity:0;animation:fadeUp .6s ease .2s forwards}
+.hero-sub b{color:var(--navy);font-weight:700}
+
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:0;max-width:900px;margin:0 auto 48px;padding:0 48px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);opacity:0;animation:fadeUp .6s ease .3s forwards}
+.stat-item{text-align:center;padding:28px 12px;position:relative;transition:background .3s;text-decoration:none;color:inherit}
+.stat-item:not(:last-child)::after{content:'';position:absolute;right:0;top:20%;height:60%;width:1px;background:var(--border)}
+.stat-item:hover{background:var(--gold-glow)}
+.stat-num{font-family:var(--serif);font-size:42px;font-weight:900;color:var(--navy);line-height:1;margin-bottom:6px;letter-spacing:-2px}
+.stat-label{font-size:13px;color:var(--text2);font-weight:500;letter-spacing:.5px}
+
+.main-inner{max-width:900px;padding:0 48px 80px;margin:0 auto}
+.nav-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:56px;opacity:0;animation:fadeUp .6s ease .4s forwards}
+.nav-card{position:relative;padding:28px 20px 24px;background:var(--card);border:1px solid var(--border);border-radius:14px;text-decoration:none;transition:all .3s cubic-bezier(.4,0,.2,1);overflow:hidden;display:block;color:inherit}
+.nav-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gold);opacity:0;transition:opacity .3s}
+.nav-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.08);border-color:var(--gold-light)}
+.nav-card:hover::before{opacity:1}
+.nav-card-icon{font-size:32px;margin-bottom:14px;display:block;line-height:1}
+.nav-card-title{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.nav-card-sub{font-size:13px;color:var(--text2)}
+.nav-card-arrow{position:absolute;bottom:20px;right:20px;font-size:18px;color:var(--border);transition:all .3s}
+.nav-card:hover .nav-card-arrow{color:var(--gold);transform:translateX(4px)}
+
+.section{margin-bottom:48px}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.section-line{flex:1;height:1px;background:var(--border)}
+.section-title{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--navy);white-space:nowrap}
+.section-count{font-size:12px;color:var(--gold);font-weight:600;background:var(--gold-glow);padding:3px 10px;border-radius:12px;white-space:nowrap}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:10px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:var(--card);border:1px solid var(--border);border-radius:24px;font-size:14px;color:var(--text);text-decoration:none;transition:all .25s cubic-bezier(.4,0,.2,1);font-weight:500}
+.tag:hover{border-color:var(--gold);color:var(--navy);box-shadow:0 4px 16px var(--gold-glow);transform:translateY(-2px)}
+.tag-n{font-size:11px;font-weight:700;color:#fff;background:var(--gold);padding:2px 8px;border-radius:10px;min-width:20px;text-align:center}
+.tag.tier-1{font-size:16px;padding:10px 22px;font-weight:700;border-color:var(--gold-light);background:linear-gradient(135deg,#FFFFFF,#FDF8F0)}
+.tag.tier-1 .tag-n{font-size:12px;padding:3px 10px;background:var(--gold)}
+.tag.tier-2{font-size:15px;padding:9px 20px;font-weight:600}
+.people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.person-card{display:flex;flex-direction:column;align-items:center;padding:24px 16px 20px;background:var(--card);border:1px solid var(--border);border-radius:14px;text-decoration:none;transition:all .3s;text-align:center;color:inherit}
+.person-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.06);border-color:var(--gold-light)}
+.person-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy-light));display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px;color:#fff;font-family:var(--serif);font-weight:700;box-shadow:0 4px 12px rgba(26,35,50,.15)}
+.person-name{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.person-refs{font-size:12px;color:var(--text2)}
+.gold-divider{display:flex;align-items:center;gap:16px;margin:56px 0}
+.gold-divider::before,.gold-divider::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent)}
+.gold-divider-diamond{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+.footer-promo{position:relative;overflow:hidden;padding:40px;background:var(--navy);border-radius:20px;color:#fff;display:flex;gap:40px;align-items:center}
+.footer-promo::before{content:'';position:absolute;top:-50%;right:-20%;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,67,.15),transparent 70%)}
+.promo-story{flex:1;position:relative;z-index:1;min-width:0}
+.promo-story h3{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:12px;color:var(--gold-light)}
+.promo-story p{font-size:14px;color:rgba(255,255,255,.75);line-height:1.8;margin:8px 0}
+.promo-credit{margin-top:16px!important;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font-size:13px!important}
+.promo-credit strong{color:var(--gold-light);font-weight:700}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.section{opacity:0;animation:fadeUp .5s ease forwards}
+.section:nth-child(1){animation-delay:.45s}.section:nth-child(2){animation-delay:.55s}
+.section:nth-child(3){animation-delay:.65s}.section:nth-child(4){animation-delay:.75s}
+
+@media(max-width:1024px){.main.has-backlinks{display:block}.backlinks-panel{position:static;max-height:none;overflow-y:visible;border-left:none;border-top:1px solid var(--border);padding:24px 16px;margin-top:24px;max-width:820px}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.hamburger{display:block}.main{margin-left:0;max-width:100%}.main.has-backlinks{display:block}.article{padding:48px 16px 60px}.hero-section{padding:44px 20px 20px}.hero-title{font-size:26px}.hero-sub{font-size:14px;line-height:1.6;margin-top:10px}.stats-row{grid-template-columns:repeat(3,1fr);padding:0 16px;margin:0 0 20px}.stat-item{padding:16px 4px}.stat-num{font-size:28px}.stat-label{font-size:11px}.main-inner{padding:0 20px 60px}.nav-cards{grid-template-columns:1fr 1fr;gap:10px}.footer-promo{flex-direction:column;text-align:center;padding:28px 20px;gap:24px}.people-grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><button class="hamburger" aria-label="菜单" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button><aside class="sidebar"><div class="sidebar-header"><a href="/spacex-knowledge-graph/index.html" class="logo">SpaceX 知识图谱</a></div><div class="sidebar-nav"><a href="/spacex-knowledge-graph/index.html" class="nav-link nav-home">🚀 首页</a>
+<div class="nav-group open">
+  <div class="nav-group-title"><span class="caret"></span>索引<span class="badge">5</span></div>
+  <div class="nav-group-items">
+    <a href="/spacex-knowledge-graph/index-pages/任务档案索引.html" class="nav-link" title="任务档案索引">任务档案索引</a>
+    <a href="/spacex-knowledge-graph/index-pages/关键人物索引.html" class="nav-link" title="关键人物索引">关键人物索引</a>
+    <a href="/spacex-knowledge-graph/index-pages/核心技术索引.html" class="nav-link" title="核心技术索引">核心技术索引</a>
+    <a href="/spacex-knowledge-graph/index-pages/核心理念索引.html" class="nav-link" title="核心理念索引">核心理念索引</a>
+    <a href="/spacex-knowledge-graph/index-pages/素材总览.html" class="nav-link" title="素材总览">素材总览</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-group-title"><span class="caret"></span>核心技术<span class="badge">14</span></div>
+  <div class="nav-group-items">
+    <a href="/spacex-knowledge-graph/technology/Boca Chica-Starbase.html" class="nav-link" title="Boca Chica-Starbase">Boca Chica-Starbase</a>
+    <a href="/spacex-knowledge-graph/technology/Dragon.html" class="nav-link" title="Dragon">Dragon</a>
+    <a href="/spacex-knowledge-graph/technology/Drone Ship.html" class="nav-link" title="Drone Ship">Drone Ship</a>
+    <a href="/spacex-knowledge-graph/technology/Falcon 9.html" class="nav-link" title="Falcon 9">Falcon 9</a>
+    <a href="/spacex-knowledge-graph/technology/Falcon Heavy.html" class="nav-link" title="Falcon Heavy">Falcon Heavy</a>
+    <a href="/spacex-knowledge-graph/technology/Mechazilla.html" class="nav-link" title="Mechazilla">Mechazilla</a>
+    <a href="/spacex-knowledge-graph/technology/Merlin 发动机.html" class="nav-link" title="Merlin 发动机">Merlin 发动机</a>
+    <a href="/spacex-knowledge-graph/technology/Raptor 发动机.html" class="nav-link" title="Raptor 发动机">Raptor 发动机</a>
+    <a href="/spacex-knowledge-graph/technology/Starlink.html" class="nav-link" title="Starlink">Starlink</a>
+    <a href="/spacex-knowledge-graph/technology/Starship.html" class="nav-link" title="Starship">Starship</a>
+    <a href="/spacex-knowledge-graph/technology/Super Heavy.html" class="nav-link" title="Super Heavy">Super Heavy</a>
+    <a href="/spacex-knowledge-graph/technology/回收与复用.html" class="nav-link" title="回收与复用">回收与复用</a>
+    <a href="/spacex-knowledge-graph/technology/整流罩回收.html" class="nav-link" title="整流罩回收">整流罩回收</a>
+    <a href="/spacex-knowledge-graph/technology/热防护系统.html" class="nav-link" title="热防护系统">热防护系统</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-group-title"><span class="caret"></span>任务档案<span class="badge">16</span></div>
+  <div class="nav-group-items">
+    <a href="/spacex-knowledge-graph/missions/COTS Demo.html" class="nav-link" title="COTS Demo">COTS Demo</a>
+    <a href="/spacex-knowledge-graph/missions/CRS 补给任务.html" class="nav-link" title="CRS 补给任务">CRS 补给任务</a>
+    <a href="/spacex-knowledge-graph/missions/DearMoon.html" class="nav-link" title="DearMoon">DearMoon</a>
+    <a href="/spacex-knowledge-graph/missions/Demo-2.html" class="nav-link" title="Demo-2">Demo-2</a>
+    <a href="/spacex-knowledge-graph/missions/Falcon 1 首飞.html" class="nav-link" title="Falcon 1 首飞">Falcon 1 首飞</a>
+    <a href="/spacex-knowledge-graph/missions/Falcon Heavy 首飞.html" class="nav-link" title="Falcon Heavy 首飞">Falcon Heavy 首飞</a>
+    <a href="/spacex-knowledge-graph/missions/HLS 月球任务.html" class="nav-link" title="HLS 月球任务">HLS 月球任务</a>
+    <a href="/spacex-knowledge-graph/missions/Inspiration4.html" class="nav-link" title="Inspiration4">Inspiration4</a>
+    <a href="/spacex-knowledge-graph/missions/Polaris Dawn.html" class="nav-link" title="Polaris Dawn">Polaris Dawn</a>
+    <a href="/spacex-knowledge-graph/missions/Starlink 首批部署.html" class="nav-link" title="Starlink 首批部署">Starlink 首批部署</a>
+    <a href="/spacex-knowledge-graph/missions/Starship IFT-1.html" class="nav-link" title="Starship IFT-1">Starship IFT-1</a>
+    <a href="/spacex-knowledge-graph/missions/Starship IFT-2.html" class="nav-link" title="Starship IFT-2">Starship IFT-2</a>
+    <a href="/spacex-knowledge-graph/missions/Starship IFT-3.html" class="nav-link" title="Starship IFT-3">Starship IFT-3</a>
+    <a href="/spacex-knowledge-graph/missions/Starship IFT-4.html" class="nav-link" title="Starship IFT-4">Starship IFT-4</a>
+    <a href="/spacex-knowledge-graph/missions/Starship IFT-5.html" class="nav-link" title="Starship IFT-5">Starship IFT-5</a>
+    <a href="/spacex-knowledge-graph/missions/Starship IFT-6.html" class="nav-link" title="Starship IFT-6">Starship IFT-6</a>
+  </div>
+</div>
+<div class="nav-group open">
+  <div class="nav-group-title"><span class="caret"></span>核心理念<span class="badge">13</span></div>
+  <div class="nav-group-items">
+    <a href="/spacex-knowledge-graph/concepts/3D打印.html" class="nav-link" title="3D打印">3D打印</a>
+    <a href="/spacex-knowledge-graph/concepts/不锈钢结构.html" class="nav-link" title="不锈钢结构">不锈钢结构</a>
+    <a href="/spacex-knowledge-graph/concepts/全栈自研.html" class="nav-link" title="全栈自研">全栈自研</a>
+    <a href="/spacex-knowledge-graph/concepts/全流量分级燃烧.html" class="nav-link" title="全流量分级燃烧">全流量分级燃烧</a>
+    <a href="/spacex-knowledge-graph/concepts/发射即测试.html" class="nav-link" title="发射即测试">发射即测试</a>
+    <a href="/spacex-knowledge-graph/concepts/可重复使用火箭.html" class="nav-link" title="可重复使用火箭">可重复使用火箭</a>
+    <a href="/spacex-knowledge-graph/concepts/垂直整合.html" class="nav-link active" title="垂直整合">垂直整合</a>
+    <a href="/spacex-knowledge-graph/concepts/失败驱动学习.html" class="nav-link" title="失败驱动学习">失败驱动学习</a>
+    <a href="/spacex-knowledge-graph/concepts/快速迭代.html" class="nav-link" title="快速迭代">快速迭代</a>
+    <a href="/spacex-knowledge-graph/concepts/成本革命.html" class="nav-link" title="成本革命">成本革命</a>
+    <a href="/spacex-knowledge-graph/concepts/硬件在环测试.html" class="nav-link" title="硬件在环测试">硬件在环测试</a>
+    <a href="/spacex-knowledge-graph/concepts/第一性原理.html" class="nav-link" title="第一性原理">第一性原理</a>
+    <a href="/spacex-knowledge-graph/concepts/迭代试错.html" class="nav-link" title="迭代试错">迭代试错</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-group-title"><span class="caret"></span>工程方法<span class="badge">6</span></div>
+  <div class="nav-group-items">
+    <a href="/spacex-knowledge-graph/methods/五步工程法.html" class="nav-link" title="五步工程法">五步工程法</a>
+    <a href="/spacex-knowledge-graph/methods/发射节奏革命.html" class="nav-link" title="发射节奏革命">发射节奏革命</a>
+    <a href="/spacex-knowledge-graph/methods/成本驱动设计.html" class="nav-link" title="成本驱动设计">成本驱动设计</a>
+    <a href="/spacex-knowledge-graph/methods/生产即研发.html" class="nav-link" title="生产即研发">生产即研发</a>
+    <a href="/spacex-knowledge-graph/methods/硬件迭代法.html" class="nav-link" title="硬件迭代法">硬件迭代法</a>
+    <a href="/spacex-knowledge-graph/methods/试错驱动开发.html" class="nav-link" title="试错驱动开发">试错驱动开发</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-group-title"><span class="caret"></span>关键人物<span class="badge">9</span></div>
+  <div class="nav-group-items">
+    <a href="/spacex-knowledge-graph/people/Elon Musk.html" class="nav-link" title="Elon Musk">Elon Musk</a>
+    <a href="/spacex-knowledge-graph/people/Gwynne Shotwell.html" class="nav-link" title="Gwynne Shotwell">Gwynne Shotwell</a>
+    <a href="/spacex-knowledge-graph/people/Hans Koenigsmann.html" class="nav-link" title="Hans Koenigsmann">Hans Koenigsmann</a>
+    <a href="/spacex-knowledge-graph/people/Jessica Jensen.html" class="nav-link" title="Jessica Jensen">Jessica Jensen</a>
+    <a href="/spacex-knowledge-graph/people/Lars Blackwell.html" class="nav-link" title="Lars Blackwell">Lars Blackwell</a>
+    <a href="/spacex-knowledge-graph/people/Mark Juncosa.html" class="nav-link" title="Mark Juncosa">Mark Juncosa</a>
+    <a href="/spacex-knowledge-graph/people/Sarah Gillis.html" class="nav-link" title="Sarah Gillis">Sarah Gillis</a>
+    <a href="/spacex-knowledge-graph/people/Tim Hughes.html" class="nav-link" title="Tim Hughes">Tim Hughes</a>
+    <a href="/spacex-knowledge-graph/people/Tom Mueller.html" class="nav-link" title="Tom Mueller">Tom Mueller</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-group-title"><span class="caret"></span>合作伙伴<span class="badge">7</span></div>
+  <div class="nav-group-items">
+    <a href="/spacex-knowledge-graph/partnerships/Commercial Crew.html" class="nav-link" title="Commercial Crew">Commercial Crew</a>
+    <a href="/spacex-knowledge-graph/partnerships/ESA.html" class="nav-link" title="ESA">ESA</a>
+    <a href="/spacex-knowledge-graph/partnerships/HLS 月球着陆器.html" class="nav-link" title="HLS 月球着陆器">HLS 月球着陆器</a>
+    <a href="/spacex-knowledge-graph/partnerships/NASA.html" class="nav-link" title="NASA">NASA</a>
+    <a href="/spacex-knowledge-graph/partnerships/Space Force.html" class="nav-link" title="Space Force">Space Force</a>
+    <a href="/spacex-knowledge-graph/partnerships/USSF.html" class="nav-link" title="USSF">USSF</a>
+    <a href="/spacex-knowledge-graph/partnerships/商业卫星发射.html" class="nav-link" title="商业卫星发射">商业卫星发射</a>
+  </div>
+</div>
+</div></aside><main class="main has-backlinks"><div class="main-content article"><div class="meta"><span class="type-badge type-核心理念">核心理念</span></div>
+<h2 id="_1">定义与起源</h2>
+<p>垂直整合（Vertical Integration）是指 SpaceX 自行设计和制造火箭的绝大部分关键组件，而非依赖外部供应商。这一策略与传统航天工业形成鲜明对比——波音、洛克希德·马丁等传统承包商依赖数千家分包商，形成复杂的供应链网络。</p>
+<p><a href="/spacex-knowledge-graph/people/Elon Musk.html">Elon Musk</a> 在创立 SpaceX 之初就做出了这个关键决策。传统航天供应链中，每一层分包商都要加价 30-50%，一枚火箭的价格被层层叠加。Musk 认为，如果 SpaceX 能自行制造大部分组件，不仅能大幅降低成本，还能加速迭代、控制质量。正如他所说：<em>"The best part is no part, the best process is no process."</em></p>
+<h2 id="_2">核心要义</h2>
+<h3 id="1">1. 打破供应链加价链</h3>
+<p>传统航天的供应链通常有 3-5 层分包商。一个阀门从原材料到最终产品，价格可能翻 10 倍以上。SpaceX 自行制造发动机（<a href="/spacex-knowledge-graph/technology/Merlin 发动机.html">Merlin 发动机</a>、<a href="/spacex-knowledge-graph/technology/Raptor 发动机.html">Raptor 发动机</a>）、航空电子设备、整流罩、着陆腿等核心组件，将中间环节的利润和管理成本全部消除。这使得 <a href="/spacex-knowledge-graph/technology/Falcon 9.html">Falcon 9</a> 的制造成本远低于同级别传统火箭。</p>
+<h3 id="2">2. 加速设计迭代</h3>
+<p>当组件由外部供应商制造时，任何设计变更都需要经历漫长的合同谈判、规格修订和交付周期。SpaceX 的垂直整合意味着工程师可以直接走到车间，与制造团队讨论改进方案，并在数天内看到实物结果。这种紧密的工程-制造耦合是 <a href="/spacex-knowledge-graph/concepts/快速迭代.html">快速迭代</a> 得以实现的组织基础。</p>
+<h3 id="3">3. 质量控制自主权</h3>
+<p>2015 年 Falcon 9 因一个氦瓶供应商的质量问题导致发射失败后，SpaceX 进一步强化了自制战略。自产组件意味着 SpaceX 掌握从原材料到成品的全部质量链。任何一个零件出问题，SpaceX 都能在内部追溯根因并立即改进，而无需等待外部供应商的调查结果。</p>
+<h3 id="4">4. 知识积累内化</h3>
+<p>垂直整合的长期收益是<strong>知识资本的积累</strong>。SpaceX 的工程师不仅知道"火箭怎么用"，还知道"火箭怎么做"。这种深度的制造知识使得后续型号（如 <a href="/spacex-knowledge-graph/technology/Starship.html">Starship</a>）的开发能够复用大量经验和数据，形成正向的知识飞轮。</p>
+<h2 id="_3">实践应用</h2>
+<ul>
+<li><strong>发动机自研</strong>：SpaceX 自行设计和制造 <a href="/spacex-knowledge-graph/technology/Merlin 发动机.html">Merlin 发动机</a>（Falcon 9）和 <a href="/spacex-knowledge-graph/technology/Raptor 发动机.html">Raptor 发动机</a>（Starship），是全球少数拥有液体火箭发动机完整制造能力的公司之一</li>
+<li><strong>航空电子设备</strong>：飞控计算机、传感器、通信系统全部自研，成本仅为传统方案的几分之一</li>
+<li><strong>整流罩制造</strong>：SpaceX 自行制造碳纤维整流罩，并通过 <a href="/spacex-knowledge-graph/technology/整流罩回收.html">整流罩回收</a> 实现复用，每副整流罩价值约 600 万美元</li>
+<li><strong>Starbase 全产业链</strong>：在 Boca Chica/Starbase，从钢板成型到发动机测试到火箭组装，SpaceX 建立了高度集成的超级工厂</li>
+<li><strong>Starlink 卫星</strong>：SpaceX 同时垂直整合了卫星制造产线，实现"造火箭-发卫星-运营网络"的全链条控制</li>
+</ul>
+<h2 id="_4">相关概念</h2>
+<ul>
+<li><a href="/spacex-knowledge-graph/concepts/成本革命.html">成本革命</a> — 垂直整合是成本降低的关键驱动力之一</li>
+<li><a href="/spacex-knowledge-graph/concepts/全栈自研.html">全栈自研</a> — 垂直整合的极端形态，覆盖从设计到运营的全链路</li>
+<li><a href="/spacex-knowledge-graph/concepts/快速迭代.html">快速迭代</a> — 垂直整合为快速迭代提供了组织结构保障</li>
+<li><a href="/spacex-knowledge-graph/concepts/3D打印.html">3D打印</a> — 垂直整合中使用的先进制造技术</li>
+<li><a href="/spacex-knowledge-graph/concepts/第一性原理.html">第一性原理</a> — 驱动垂直整合决策的底层思维方式</li>
+<li>设计理念革新 — 垂直整合改变了火箭设计的根本逻辑</li>
+</ul></div><aside class="backlinks-panel"><div class="bl-panel-header"><h3 class="bl-panel-title">链接到本页 <span class="bl-count">18</span></h3><div class="bl-panel-actions"><button class="bl-action bl-expand-all">展开</button><button class="bl-action bl-collapse-all">折叠</button></div></div><div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">Falcon 9</span><span class="bl-mention-cat">技术</span></button><div class="bl-snippets"><div class="bl-snippet">…Ship]] — 海上回收平台 - 第一性原理 — 设计理念 - 成本革命 — 对航天产业的影响 - 垂直整合 — 生产模式</div><a href="/spacex-knowledge-graph/technology/Falcon 9.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">Raptor 发动机</span><span class="bl-mention-cat">技术</span></button><div class="bl-snippets"><div class="bl-snippet">…生产规模  Raptor 发动机已生产超过 1,000 台，峰值产能达到每天 1 台以上。SpaceX 通过 垂直整合 和 3D打印 技术大幅降低单台成本，从早期版本到 Raptor 2 实现了成本减半、推力提升。  ## 迭代发…</div><a href="/spacex-knowledge-graph/technology/Raptor 发动机.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">Starlink</span><span class="bl-mention-cat">技术</span></button><div class="bl-snippets"><div class="bl-snippet">…- Starlink 首批部署 — 2019 年首飞 - 成本革命 — 降低发射成本使星座建设可行 - 垂直整合 — 卫星自主制造 - NASA — 部分技术合作</div><a href="/spacex-knowledge-graph/technology/Starlink.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">Starship</span><span class="bl-mention-cat">技术</span></button><div class="bl-snippets"><div class="bl-snippet">…- Boca Chica/Starbase — 研发和发射基地 - 热防护系统 — 再入隔热技术 - 垂直整合 — 生产模式 - 快速迭代 — 开发策略 - 全栈自研 — 技术路线</div><a href="/spacex-knowledge-graph/technology/Starship.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">Starlink 首批部署</span><span class="bl-mention-cat">任务</span></button><div class="bl-snippets"><div class="bl-snippet">…nk]] — 星座本身 - Falcon 9 — 发射载具 - 回收与复用 — 高频复用的需求驱动 - 垂直整合 — 卫星自主制造</div><a href="/spacex-knowledge-graph/missions/Starlink 首批部署.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">3D打印</span><span class="bl-mention-cat">理念</span></button><div class="bl-snippets"><div class="bl-snippet">…]] — 3D 打印帮助实现了这一复杂循环的工程化 - 快速迭代 — 3D 打印加速了设计到实物的转换周期 - 垂直整合 — 3D 打印是 SpaceX 自主制造能力的重要组成部分 - 成本驱动设计 — 3D 打印通过减少零件数和工…</div><a href="/spacex-knowledge-graph/concepts/3D打印.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">全栈自研</span><span class="bl-mention-cat">理念</span></button><div class="bl-snippets"><div class="bl-snippet">…t）是指 SpaceX 从设计到制造、从发动机到飞船、从地面设施到飞行软件，自行掌控几乎所有关键技术环节。这是 垂直整合 的极端形态——不仅是供应链的压缩，而是对整个技术栈的深度掌握。  Elon Musk 创立 SpaceX 时曾…</div><a href="/spacex-knowledge-graph/concepts/全栈自研.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">快速迭代</span><span class="bl-mention-cat">理念</span></button><div class="bl-snippets"><div class="bl-snippet">…- 失败驱动学习 — 将失败转化为进步的认知框架 - 硬件在环测试 — 快速迭代中的核心验证手段 - 垂直整合 — 使快速迭代成为可能的组织结构基础 - 生产即研发 — 将生产线变为迭代平台的实践 - 发射节奏革命…</div><a href="/spacex-knowledge-graph/concepts/快速迭代.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">成本革命</span><span class="bl-mention-cat">理念</span></button><div class="bl-snippets"><div class="bl-snippet">…每一层分包商加价 30-50%。一枚阀门从原材料到成品可能经历 5 层供应商，价格翻 10 倍以上。SpaceX 通过 垂直整合 自行制造大部分关键组件，消除了中间环节的利润和管理成本。同时，全栈自研 使 SpaceX 对每一个零件的成本有…</div><a href="/spacex-knowledge-graph/concepts/成本革命.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">第一性原理</span><span class="bl-mention-cat">理念</span></button><div class="bl-snippets"><div class="bl-snippet">…美元）？答案是传统航天工业的低效——一次性使用、供应链加价、官僚管理成本。这个推理直接催生了 SpaceX 的核心战略：垂直整合 + 可重复使用火箭。  ### 2. 挑战"不可能"  传统航天界普遍认为"火箭不可回收复用"是物理定律般的真…</div><a href="/spacex-knowledge-graph/concepts/第一性原理.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">成本驱动设计</span><span class="bl-mention-cat">方法</span></button><div class="bl-snippets"><div class="bl-snippet">…基础 - 不锈钢结构 — 成本驱动设计的材料选择经典案例 - 成本革命 — 成本驱动设计的累积效应 - 垂直整合 — 成本驱动设计的供应链保障 - 五步工程法 — 第二步"删除不必要的部分"直接服务于成本驱动 - [[可重复…</div><a href="/spacex-knowledge-graph/methods/成本驱动设计.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">生产即研发</span><span class="bl-mention-cat">方法</span></button><div class="bl-snippets"><div class="bl-snippet">…快速迭代 — 生产即研发是快速迭代在制造体系中的体现 - 硬件迭代法 — 生产即研发的硬件开发维度 - 垂直整合 — 生产即研发的组织前提 - Boca Chica/Starbase — 生产即研发的物理载体 - [[试错驱…</div><a href="/spacex-knowledge-graph/methods/生产即研发.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">Elon Musk</span><span class="bl-mention-cat">人物</span></button><div class="bl-snippets"><div class="bl-snippet">…立与愿景：在航天工业由政府和国防承包商垄断的时代，创立了首家成功进入轨道的私营火箭公司 - 成本革命：推动 垂直整合 和 快速迭代，将发射成本降低一个数量级，践行 成本革命 - Falcon 1 到 Falcon 9…</div><a href="/spacex-knowledge-graph/people/Elon Musk.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">Gwynne Shotwell</span><span class="bl-mention-cat">人物</span></button><div class="bl-snippets"><div class="bl-snippet">…务 - 成本革命 — 她向客户传达的核心价值主张 - 发射节奏革命 — 她推动的高频次发射运营模式 - 垂直整合 — 她管理的供应链策略</div><a href="/spacex-knowledge-graph/people/Gwynne Shotwell.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">Lars Blackwell</span><span class="bl-mention-cat">人物</span></button><div class="bl-snippets"><div class="bl-snippet">…对 Starship 着陆器开发的技术借鉴 - 快速迭代 — Crew Dragon 开发中的设计迭代方法 - 垂直整合 — Dragon 大部分组件由 SpaceX 自行制造</div><a href="/spacex-knowledge-graph/people/Lars Blackwell.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">USSF</span><span class="bl-mention-cat">合作</span></button><div class="bl-snippets"><div class="bl-snippet">…Falcon Heavy]] — USSF 重型任务的运载火箭 - 回收与复用 — 降低了国家安全发射成本 - 垂直整合 — SpaceX 自主生产模式增强了供应链安全，符合国防要求 - 发射节奏革命 — 高频发射能力为 USSF…</div><a href="/spacex-knowledge-graph/partnerships/USSF.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">核心理念索引</span><span class="bl-mention-cat">索引</span></button><div class="bl-snippets"><div class="bl-snippet">…哲学、创新思维和方法论。  ## 工程哲学  - 快速迭代 — 不追求一次完美，快速制造、测试、失败、改进 - 垂直整合 — 自行制造大部分火箭组件，控制成本和质量 - 可重复使用火箭 — 革命性创新，将发射成本降低一个数量级 -…</div><a href="/spacex-knowledge-graph/index-pages/核心理念索引.html" class="bl-go-link">查看原文 →</a></div></div>
+<div class="bl-group"><button class="bl-group-header"><span class="bl-caret"></span><span class="bl-source-name">素材总览</span><span class="bl-mention-cat">索引</span></button><div class="bl-snippets"><div class="bl-snippet">…HLS 月球任务  ## 核心理念（13 张）  SpaceX 的工程哲学和创新思维。  快速迭代 · 垂直整合 · 可重复使用火箭 · 第一性原理 · 迭代试错 · 失败驱动学习 · [[硬件在环测…</div><a href="/spacex-knowledge-graph/index-pages/素材总览.html" class="bl-go-link">查看原文 →</a></div></div>
+</aside></main><script>
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.nav-group-title').forEach(function(el){el.addEventListener('click',function(){this.parentElement.classList.toggle('open')})});
+  document.querySelectorAll('.bl-group-header').forEach(function(h){h.addEventListener('click',function(){this.closest('.bl-group').classList.toggle('open')})});
+  document.querySelectorAll('.bl-expand-all').forEach(function(b){b.addEventListener('click',function(){this.closest('.backlinks-panel').querySelectorAll('.bl-group').forEach(function(g){g.classList.add('open')})})});
+  document.querySelectorAll('.bl-collapse-all').forEach(function(b){b.addEventListener('click',function(){this.closest('.backlinks-panel').querySelectorAll('.bl-group').forEach(function(g){g.classList.remove('open')})})});
+});
+</script></body></html>
